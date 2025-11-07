@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# firebase service account keys (DO NOT COMMIT)
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+
+# cursor
+/.cursor

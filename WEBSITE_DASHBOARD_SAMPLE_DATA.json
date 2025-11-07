@@ -1,0 +1,297 @@
+{
+  "websiteDashboardData": {
+    "description": "Summary statistics for the website dashboard (auto-calculated)",
+    "documentId": "CLIENT_ID_DASHBOARD_ID",
+    "example": {
+      "clientId": "abc123",
+      "dashboardId": "dash456",
+      "summary": {
+        "tasksCompleted": 12,
+        "tasksInProgress": 3,
+        "tasksPending": 5,
+        "projectProgress": 65,
+        "tasksThisWeek": 4,
+        "openIssues": 1
+      }
+    },
+    "note": "This is auto-calculated by the recalculateSummary function. You don't need to manually create this."
+  },
+
+  "websiteTasks": {
+    "description": "Individual project tasks with status, priority, and assignee",
+    "samples": [
+      {
+        "title": "Homepage redesign",
+        "status": "done",
+        "priority": "high",
+        "assignee": "Design Team",
+        "progress": 100,
+        "completedDate": "2025-01-10",
+        "blocker": null
+      },
+      {
+        "title": "User authentication system",
+        "status": "done",
+        "priority": "high",
+        "assignee": "Backend Team",
+        "progress": 100,
+        "completedDate": "2025-01-15"
+      },
+      {
+        "title": "Product catalog integration",
+        "status": "in-progress",
+        "priority": "high",
+        "assignee": "Full Stack Team",
+        "progress": 75,
+        "completedDate": null,
+        "blocker": null
+      },
+      {
+        "title": "Payment gateway setup",
+        "status": "in-progress",
+        "priority": "medium",
+        "assignee": "Backend Team",
+        "progress": 50,
+        "completedDate": null,
+        "blocker": null
+      },
+      {
+        "title": "Shopping cart functionality",
+        "status": "in-progress",
+        "priority": "high",
+        "assignee": "Frontend Team",
+        "progress": 60,
+        "completedDate": null,
+        "blocker": null
+      },
+      {
+        "title": "Email notification system",
+        "status": "todo",
+        "priority": "medium",
+        "assignee": "Backend Team",
+        "progress": 0,
+        "completedDate": null,
+        "blocker": null
+      },
+      {
+        "title": "Mobile responsive design",
+        "status": "todo",
+        "priority": "high",
+        "assignee": "Design Team",
+        "progress": 0,
+        "completedDate": null,
+        "blocker": null
+      },
+      {
+        "title": "SEO optimization",
+        "status": "todo",
+        "priority": "medium",
+        "assignee": "Marketing Team",
+        "progress": 0,
+        "completedDate": null,
+        "blocker": null
+      },
+      {
+        "title": "Analytics integration",
+        "status": "todo",
+        "priority": "low",
+        "assignee": "Backend Team",
+        "progress": 0,
+        "completedDate": null,
+        "blocker": null
+      },
+      {
+        "title": "Social media integration",
+        "status": "todo",
+        "priority": "low",
+        "assignee": "Frontend Team",
+        "progress": 0,
+        "completedDate": null,
+        "blocker": null
+      },
+      {
+        "title": "Third-party API integration",
+        "status": "blocked",
+        "priority": "high",
+        "assignee": "Backend Team",
+        "progress": 30,
+        "completedDate": null,
+        "blocker": "Waiting for API credentials from vendor. Expected delivery: Jan 25, 2025"
+      }
+    ]
+  },
+
+  "websiteMilestones": {
+    "description": "Project phases with progress tracking and due dates",
+    "samples": [
+      {
+        "name": "Design Phase",
+        "progress": 100,
+        "status": "completed",
+        "dueDate": "2025-01-15"
+      },
+      {
+        "name": "Authentication & User Management",
+        "progress": 100,
+        "status": "completed",
+        "dueDate": "2025-01-20"
+      },
+      {
+        "name": "Core E-commerce Features",
+        "progress": 65,
+        "status": "in-progress",
+        "dueDate": "2025-02-10"
+      },
+      {
+        "name": "Payment Integration",
+        "progress": 40,
+        "status": "in-progress",
+        "dueDate": "2025-02-15"
+      },
+      {
+        "name": "Testing & QA",
+        "progress": 0,
+        "status": "pending",
+        "dueDate": "2025-02-25"
+      },
+      {
+        "name": "Launch Preparation",
+        "progress": 0,
+        "status": "pending",
+        "dueDate": "2025-03-01"
+      }
+    ]
+  },
+
+  "websiteChanges": {
+    "description": "Recent updates, deployments, and changes log",
+    "samples": [
+      {
+        "type": "feature",
+        "title": "User registration and login system",
+        "description": "Implemented secure authentication with email verification and password reset functionality",
+        "date": "2025-01-15"
+      },
+      {
+        "type": "feature",
+        "title": "Homepage redesign completed",
+        "description": "New modern design with improved user experience and faster load times",
+        "date": "2025-01-12"
+      },
+      {
+        "type": "improvement",
+        "title": "Database optimization",
+        "description": "Improved query performance and added indexes for faster data retrieval",
+        "date": "2025-01-10"
+      },
+      {
+        "type": "bugfix",
+        "title": "Fixed mobile navigation menu",
+        "description": "Resolved issue where mobile menu wouldn't close on item selection",
+        "date": "2025-01-08"
+      },
+      {
+        "type": "content",
+        "title": "Updated product images",
+        "description": "Replaced placeholder images with high-quality product photos",
+        "date": "2025-01-05"
+      },
+      {
+        "type": "feature",
+        "title": "Search functionality",
+        "description": "Added product search with filters and autocomplete suggestions",
+        "date": "2025-01-03"
+      },
+      {
+        "type": "improvement",
+        "title": "Performance enhancements",
+        "description": "Implemented lazy loading and image optimization to improve page speed",
+        "date": "2024-12-28"
+      },
+      {
+        "type": "bugfix",
+        "title": "Cart calculation fix",
+        "description": "Fixed issue with tax calculation on checkout page",
+        "date": "2024-12-22"
+      }
+    ]
+  },
+
+  "websitePerformance": {
+    "description": "Lighthouse scores and performance metrics",
+    "documentId": "CLIENT_ID_DASHBOARD_ID",
+    "example": {
+      "uptime": 99.9,
+      "avgLoadTime": 1.2,
+      "lighthouseScores": {
+        "performance": 95,
+        "accessibility": 92,
+        "seo": 88,
+        "bestPractices": 90
+      }
+    }
+  },
+
+  "howToUse": {
+    "method1_viaAdminUI": {
+      "description": "The recommended way to add data is through the admin UI",
+      "steps": [
+        "1. Log in as admin",
+        "2. Go to Admin Dashboard → Manage Website",
+        "3. Select a client with a website dashboard",
+        "4. Use the tabs to add Tasks, Milestones, Changes, and Performance data",
+        "5. The system will auto-calculate summary statistics"
+      ]
+    },
+    "method2_directFirestore": {
+      "description": "For bulk import, you can add data directly to Firestore",
+      "steps": [
+        "1. Go to Firebase Console → Firestore Database",
+        "2. Create documents in the respective collections",
+        "3. Make sure to include clientId and dashboardId fields",
+        "4. Use the sample data above as reference"
+      ],
+      "collections": {
+        "websiteTasks": "Add each task as a separate document",
+        "websiteMilestones": "Add each milestone as a separate document",
+        "websiteChanges": "Add each change as a separate document",
+        "websitePerformance": "One document per client-dashboard combo (docId: clientId_dashboardId)",
+        "websiteDashboardData": "Auto-calculated, or create with docId: clientId_dashboardId"
+      }
+    }
+  },
+
+  "fieldDefinitions": {
+    "taskStatus": ["todo", "in-progress", "done", "blocked"],
+    "taskPriority": ["low", "medium", "high"],
+    "milestoneStatus": ["pending", "in-progress", "completed"],
+    "changeType": ["feature", "bugfix", "improvement", "content"],
+    "dateFormat": "YYYY-MM-DD (e.g., 2025-01-15)",
+    "percentages": "0-100 (integers)",
+    "uptime": "0-100 (can be decimal like 99.9)",
+    "avgLoadTime": "seconds (can be decimal like 1.2)"
+  },
+
+  "requiredFields": {
+    "websiteTasks": {
+      "required": ["title", "status", "priority", "assignee"],
+      "optional": ["progress", "completedDate", "blocker"],
+      "autoAdded": ["clientId", "dashboardId", "createdAt", "updatedAt"]
+    },
+    "websiteMilestones": {
+      "required": ["name", "progress", "status", "dueDate"],
+      "optional": [],
+      "autoAdded": ["clientId", "dashboardId", "createdAt", "updatedAt"]
+    },
+    "websiteChanges": {
+      "required": ["type", "title", "description", "date"],
+      "optional": [],
+      "autoAdded": ["clientId", "dashboardId", "createdAt", "updatedAt"]
+    },
+    "websitePerformance": {
+      "required": ["uptime", "avgLoadTime", "lighthouseScores"],
+      "lighthouseScores": ["performance", "accessibility", "seo", "bestPractices"],
+      "note": "All lighthouse scores should be 0-100"
+    }
+  }
+}
