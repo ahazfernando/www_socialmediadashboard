@@ -363,7 +363,7 @@ function TasksTab({ tasks, setTasks, clientId, dashboardId, recalculateSummary }
     e.preventDefault();
     try {
       if (editingTask) {
-        await updateWebsiteTask(editingTask.id, formData);
+        await updateWebsiteTask(clientId, dashboardId, editingTask.id, formData);
         setTasks(tasks.map((t: any) => t.id === editingTask.id ? { ...t, ...formData } : t));
       } else {
         const taskId = await createWebsiteTask(clientId, dashboardId, formData as Omit<WebsiteTask, 'id' | 'createdAt' | 'updatedAt'>);
@@ -394,7 +394,7 @@ function TasksTab({ tasks, setTasks, clientId, dashboardId, recalculateSummary }
   const handleDelete = async (taskId: string) => {
     if (!confirm('Are you sure you want to delete this task?')) return;
     try {
-      await deleteWebsiteTask(taskId);
+      await deleteWebsiteTask(clientId, dashboardId, taskId);
       setTasks(tasks.filter((t: any) => t.id !== taskId));
       await recalculateSummary();
     } catch (error) {
@@ -593,7 +593,7 @@ function MilestonesTab({ milestones, setMilestones, clientId, dashboardId, recal
     e.preventDefault();
     try {
       if (editingMilestone) {
-        await updateWebsiteMilestone(editingMilestone.id, formData);
+        await updateWebsiteMilestone(clientId, dashboardId, editingMilestone.id, formData);
         setMilestones(milestones.map((m: any) => m.id === editingMilestone.id ? { ...m, ...formData } : m));
       } else {
         const milestoneId = await createWebsiteMilestone(clientId, dashboardId, formData as Omit<WebsiteMilestone, 'id' | 'createdAt' | 'updatedAt'>);
@@ -621,7 +621,7 @@ function MilestonesTab({ milestones, setMilestones, clientId, dashboardId, recal
   const handleDelete = async (milestoneId: string) => {
     if (!confirm('Are you sure you want to delete this milestone?')) return;
     try {
-      await deleteWebsiteMilestone(milestoneId);
+      await deleteWebsiteMilestone(clientId, dashboardId, milestoneId);
       setMilestones(milestones.filter((m: any) => m.id !== milestoneId));
       await recalculateSummary();
     } catch (error) {
@@ -784,7 +784,7 @@ function ChangesTab({ changes, setChanges, clientId, dashboardId }: any) {
   const handleDelete = async (changeId: string) => {
     if (!confirm('Are you sure you want to delete this change?')) return;
     try {
-      await deleteWebsiteChange(changeId);
+      await deleteWebsiteChange(clientId, dashboardId, changeId);
       setChanges(changes.filter((c: any) => c.id !== changeId));
     } catch (error) {
       console.error('Error deleting change:', error);
