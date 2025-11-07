@@ -7,8 +7,6 @@ import { ProtectedRoute } from '@/components/auth/protected-route';
 import { KPICard } from '@/components/dashboard/kpi-card';
 import { CheckCircle, Clock, AlertCircle, TrendingUp, Calendar, AlertTriangle, Zap, Activity, Globe } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
-import { AppSidebar } from '@/components/layout/app-sidebar';
 import { ResponsiveTabs } from '@/components/ui/responsive-tabs';
 import { Header } from '@/components/layout/header';
 import { TicketTab } from '@/components/dashboard/ticket-tab';
@@ -34,56 +32,24 @@ import type {
   WebsiteDashboardData
 } from '@/lib/types/firestore';
 
-// Fallback data if no data exists in Firestore
-const fallbackWebsiteDashboardData = {
+// Default empty dashboard data structure
+const defaultWebsiteDashboardData = {
   summary: {
-    tasksCompleted: 47,
-    tasksInProgress: 8,
-    tasksPending: 12,
-    projectProgress: 68,
-    tasksThisWeek: 5,
-    openIssues: 3,
+    tasksCompleted: 0,
+    tasksInProgress: 0,
+    tasksPending: 0,
+    projectProgress: 0,
+    tasksThisWeek: 0,
+    openIssues: 0,
   },
   previousSummary: {
-    tasksCompleted: 42,
-    tasksInProgress: 10,
-    tasksPending: 15,
-    projectProgress: 62,
-    tasksThisWeek: 3,
-    openIssues: 5,
+    tasksCompleted: 0,
+    tasksInProgress: 0,
+    tasksPending: 0,
+    projectProgress: 0,
+    tasksThisWeek: 0,
+    openIssues: 0,
   },
-  milestones: [
-    { name: 'Design Phase', progress: 100, status: 'completed' as const, dueDate: '2025-01-15' },
-    { name: 'Development Phase', progress: 75, status: 'in-progress' as const, dueDate: '2025-02-28' },
-    { name: 'Testing & QA', progress: 30, status: 'in-progress' as const, dueDate: '2025-03-15' },
-    { name: 'Launch', progress: 0, status: 'pending' as const, dueDate: '2025-03-31' }
-  ],
-  tasks: [
-    { title: 'Homepage redesign', status: 'done' as const, priority: 'high' as const, assignee: 'Design Team', completedDate: '2025-01-10' },
-    { title: 'API integration', status: 'in-progress' as const, priority: 'high' as const, assignee: 'Dev Team', progress: 60 },
-    { title: 'Mobile responsiveness', status: 'in-progress' as const, priority: 'medium' as const, assignee: 'Dev Team', progress: 40 },
-    { title: 'SEO optimization', status: 'todo' as const, priority: 'medium' as const, assignee: 'Marketing Team' },
-    { title: 'Payment gateway', status: 'blocked' as const, priority: 'urgent' as const, assignee: 'Dev Team', blocker: 'Waiting for API credentials' },
-    { title: 'User dashboard', status: 'in-progress' as const, priority: 'high' as const, assignee: 'Dev Team', progress: 80 },
-    { title: 'Email notifications', status: 'todo' as const, priority: 'low' as const, assignee: 'Backend Team' },
-    { title: 'Analytics integration', status: 'done' as const, priority: 'medium' as const, assignee: 'Dev Team', completedDate: '2025-01-05' },
-  ],
-  performance: {
-    uptime: 99.9,
-    avgLoadTime: 1.2,
-    lighthouseScores: {
-      performance: 95,
-      accessibility: 92,
-      seo: 88,
-      bestPractices: 90
-    }
-  },
-  recentChanges: [
-    { type: 'feature' as const, title: 'User authentication system', date: '2025-01-12', description: 'Implemented secure login and registration' },
-    { type: 'improvement' as const, title: 'Database query optimization', date: '2025-01-10', description: 'Improved page load times by 40%' },
-    { type: 'bugfix' as const, title: 'Fixed mobile menu overlay', date: '2025-01-08', description: 'Resolved z-index issue on mobile devices' },
-    { type: 'deployment' as const, title: 'Version 2.1.0 deployed', date: '2025-01-07', description: 'New features and performance improvements' },
-  ]
 };
 
 export default function WebsiteDashboardPage() {
@@ -94,7 +60,7 @@ export default function WebsiteDashboardPage() {
   const [taskFilter, setTaskFilter] = useState<string>('all');
 
   // Website dashboard data from Firestore
-  const [dashboardData, setDashboardData] = useState<any>(fallbackWebsiteDashboardData);
+  const [dashboardData, setDashboardData] = useState<any>(defaultWebsiteDashboardData);
   const [tasks, setTasks] = useState<(WebsiteTask & { id: string })[]>([]);
   const [milestones, setMilestones] = useState<(WebsiteMilestone & { id: string })[]>([]);
   const [recentChanges, setRecentChanges] = useState<(WebsiteChange & { id: string })[]>([]);
@@ -149,20 +115,20 @@ export default function WebsiteDashboardPage() {
           getWebsiteDashboardData(userData.clientId, selectedDashboard)
         ]);
 
-        // Update state with fetched data or use fallback
-        setTasks(tasksData.length > 0 ? tasksData : fallbackWebsiteDashboardData.tasks as any);
-        setMilestones(milestonesData.length > 0 ? milestonesData : fallbackWebsiteDashboardData.milestones as any);
-        setRecentChanges(changesData.length > 0 ? changesData : fallbackWebsiteDashboardData.recentChanges as any);
-        setPerformance(performanceData || fallbackWebsiteDashboardData.performance);
-        setDashboardData(summaryData || fallbackWebsiteDashboardData);
+        // Update state with fetched data from Firestore only
+        setTasks(tasksData);
+        setMilestones(milestonesData);
+        setRecentChanges(changesData);
+        setPerformance(performanceData);
+        setDashboardData(summaryData || defaultWebsiteDashboardData);
       } catch (error) {
         console.error('Error loading website data:', error);
-        // Use fallback data on error
-        setTasks(fallbackWebsiteDashboardData.tasks as any);
-        setMilestones(fallbackWebsiteDashboardData.milestones as any);
-        setRecentChanges(fallbackWebsiteDashboardData.recentChanges as any);
-        setPerformance(fallbackWebsiteDashboardData.performance);
-        setDashboardData(fallbackWebsiteDashboardData);
+        // Keep empty state on error
+        setTasks([]);
+        setMilestones([]);
+        setRecentChanges([]);
+        setPerformance(null);
+        setDashboardData(defaultWebsiteDashboardData);
       }
     };
 
@@ -330,35 +296,41 @@ export default function WebsiteDashboardPage() {
                           <CardDescription>Track major project phases</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                          {milestones.map((milestone: WebsiteMilestone, index: number) => (
-                            <div key={index} className="space-y-2">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                  <span className="font-medium">{milestone.name}</span>
-                                  <span
-                                    className={`text-xs px-2 py-1 rounded-none ${
-                                      milestone.status === 'completed'
-                                        ? 'bg-green-100 text-green-800'
-                                        : milestone.status === 'in-progress'
-                                        ? 'bg-blue-100 text-blue-800'
-                                        : 'bg-gray-100 text-gray-800'
-                                    }`}
-                                  >
-                                    {milestone.status.replace('-', ' ')}
+                          {milestones.length === 0 ? (
+                            <p className="text-sm text-muted-foreground text-center py-8">
+                              No milestones available. Contact your admin to add project milestones.
+                            </p>
+                          ) : (
+                            milestones.map((milestone: WebsiteMilestone, index: number) => (
+                              <div key={index} className="space-y-2">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-medium">{milestone.name}</span>
+                                    <span
+                                      className={`text-xs px-2 py-1 rounded-none ${
+                                        milestone.status === 'completed'
+                                          ? 'bg-green-100 text-green-800'
+                                          : milestone.status === 'in-progress'
+                                          ? 'bg-blue-100 text-blue-800'
+                                          : 'bg-gray-100 text-gray-800'
+                                      }`}
+                                    >
+                                      {milestone.status.replace('-', ' ')}
+                                    </span>
+                                  </div>
+                                  <span className="text-sm text-muted-foreground">
+                                    Due: {new Date(milestone.dueDate).toLocaleDateString()}
                                   </span>
                                 </div>
-                                <span className="text-sm text-muted-foreground">
-                                  Due: {new Date(milestone.dueDate).toLocaleDateString()}
-                                </span>
+                                <div className="flex items-center gap-2">
+                                  <Progress value={milestone.progress} className="flex-1" />
+                                  <span className="text-sm font-medium min-w-[3rem] text-right">
+                                    {milestone.progress}%
+                                  </span>
+                                </div>
                               </div>
-                              <div className="flex items-center gap-2">
-                                <Progress value={milestone.progress} className="flex-1" />
-                                <span className="text-sm font-medium min-w-[3rem] text-right">
-                                  {milestone.progress}%
-                                </span>
-                              </div>
-                            </div>
-                          ))}
+                            ))
+                          )}
                         </CardContent>
                       </Card>
 
@@ -369,29 +341,35 @@ export default function WebsiteDashboardPage() {
                           <CardDescription>Latest updates and deployments</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                          {recentChanges.map((change: WebsiteChange, index: number) => (
-                            <div
-                              key={index}
-                              className="flex gap-3 pb-3 border-b last:border-0 last:pb-0"
-                            >
-                              <div className="flex-1 space-y-1">
-                                <div className="flex items-center gap-2">
-                                  <span
-                                    className={`text-xs px-2 py-1 rounded-none ${getChangeTypeColor(
-                                      change.type
-                                    )}`}
-                                  >
-                                    {change.type}
-                                  </span>
-                                  <span className="font-medium">{change.title}</span>
+                          {recentChanges.length === 0 ? (
+                            <p className="text-sm text-muted-foreground text-center py-8">
+                              No recent changes yet. Changes will appear here as your project progresses.
+                            </p>
+                          ) : (
+                            recentChanges.map((change: WebsiteChange, index: number) => (
+                              <div
+                                key={index}
+                                className="flex gap-3 pb-3 border-b last:border-0 last:pb-0"
+                              >
+                                <div className="flex-1 space-y-1">
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className={`text-xs px-2 py-1 rounded-none ${getChangeTypeColor(
+                                        change.type
+                                      )}`}
+                                    >
+                                      {change.type}
+                                    </span>
+                                    <span className="font-medium">{change.title}</span>
+                                  </div>
+                                  <p className="text-sm text-muted-foreground">{change.description}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {new Date(change.date).toLocaleDateString()}
+                                  </p>
                                 </div>
-                                <p className="text-sm text-muted-foreground">{change.description}</p>
-                                <p className="text-xs text-muted-foreground">
-                                  {new Date(change.date).toLocaleDateString()}
-                                </p>
                               </div>
-                            </div>
-                          ))}
+                            ))
+                          )}
                         </CardContent>
                       </Card>
                     </div>
@@ -429,45 +407,53 @@ export default function WebsiteDashboardPage() {
                         </CardHeader>
                         <CardContent>
                           <div className="space-y-3">
-                            {filteredTasks.map((task, index) => (
-                              <div
-                                key={index}
-                                className="p-4 border rounded-none hover:bg-secondary/50 transition-colors"
-                              >
-                                <div className="flex items-start justify-between gap-4">
-                                  <div className="flex-1 space-y-2">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                      <div className={`size-3 rounded-full ${getStatusColor(task.status)}`} />
-                                      <span className="font-medium">{task.title}</span>
-                                      <span
-                                        className={`text-xs px-2 py-1 rounded-none border ${getPriorityColor(
-                                          task.priority
-                                        )}`}
-                                      >
-                                        {task.priority}
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                      <span>Assignee: {task.assignee}</span>
-                                      {task.completedDate && (
-                                        <span>
-                                          Completed: {new Date(task.completedDate).toLocaleDateString()}
+                            {filteredTasks.length === 0 ? (
+                              <p className="text-sm text-muted-foreground text-center py-8">
+                                {taskFilter === 'all'
+                                  ? 'No tasks available. Contact your admin to add project tasks.'
+                                  : `No ${taskFilter.replace('-', ' ')} tasks found.`}
+                              </p>
+                            ) : (
+                              filteredTasks.map((task, index) => (
+                                <div
+                                  key={index}
+                                  className="p-4 border rounded-none hover:bg-secondary/50 transition-colors"
+                                >
+                                  <div className="flex items-start justify-between gap-4">
+                                    <div className="flex-1 space-y-2">
+                                      <div className="flex items-center gap-2 flex-wrap">
+                                        <div className={`size-3 rounded-full ${getStatusColor(task.status)}`} />
+                                        <span className="font-medium">{task.title}</span>
+                                        <span
+                                          className={`text-xs px-2 py-1 rounded-none border ${getPriorityColor(
+                                            task.priority
+                                          )}`}
+                                        >
+                                          {task.priority}
                                         </span>
-                                      )}
-                                      {task.blocker && (
-                                        <span className="text-red-600">Blocked: {task.blocker}</span>
+                                      </div>
+                                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                                        <span>Assignee: {task.assignee}</span>
+                                        {task.completedDate && (
+                                          <span>
+                                            Completed: {new Date(task.completedDate).toLocaleDateString()}
+                                          </span>
+                                        )}
+                                        {task.blocker && (
+                                          <span className="text-red-600">Blocked: {task.blocker}</span>
+                                        )}
+                                      </div>
+                                      {task.status === 'in-progress' && task.progress !== undefined && (
+                                        <div className="flex items-center gap-2">
+                                          <Progress value={task.progress} className="flex-1 max-w-xs" />
+                                          <span className="text-sm">{task.progress}%</span>
+                                        </div>
                                       )}
                                     </div>
-                                    {task.status === 'in-progress' && task.progress !== undefined && (
-                                      <div className="flex items-center gap-2">
-                                        <Progress value={task.progress} className="flex-1 max-w-xs" />
-                                        <span className="text-sm">{task.progress}%</span>
-                                      </div>
-                                    )}
                                   </div>
                                 </div>
-                              </div>
-                            ))}
+                              ))
+                            )}
                           </div>
                         </CardContent>
                       </Card>

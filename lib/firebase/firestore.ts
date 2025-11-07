@@ -409,7 +409,15 @@ export const getWebsiteDashboardData = async (
 ): Promise<WebsiteDashboardData | null> => {
   try {
     const db = getDb();
-    const docRef = doc(db, COLLECTIONS.WEBSITE_DASHBOARD_DATA, `${clientId}_${dashboardId}`);
+    const docRef = doc(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_DASHBOARD_DATA,
+      'summary'
+    );
     const docSnap = await getDoc(docRef);
 
     if (docSnap.exists()) {
@@ -432,7 +440,15 @@ export const updateWebsiteDashboardData = async (
 ): Promise<void> => {
   try {
     const db = getDb();
-    const docRef = doc(db, COLLECTIONS.WEBSITE_DASHBOARD_DATA, `${clientId}_${dashboardId}`);
+    const docRef = doc(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_DASHBOARD_DATA,
+      'summary'
+    );
     await setDoc(docRef, {
       ...data,
       clientId,
@@ -452,12 +468,15 @@ export const getWebsiteTasks = async (
 ): Promise<(WebsiteTask & { id: string })[]> => {
   try {
     const db = getDb();
-    const q = query(
-      collection(db, COLLECTIONS.WEBSITE_TASKS),
-      where('clientId', '==', clientId),
-      where('dashboardId', '==', dashboardId),
-      orderBy('createdAt', 'desc')
+    const tasksRef = collection(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_TASKS
     );
+    const q = query(tasksRef, orderBy('createdAt', 'desc'));
     const snapshot = await getDocs(q);
     return snapshot.docs.map(doc => ({
       id: doc.id,
@@ -478,14 +497,20 @@ export const createWebsiteTask = async (
 ): Promise<string> => {
   try {
     const db = getDb();
+    const tasksRef = collection(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_TASKS
+    );
     const taskData = {
       ...task,
-      clientId,
-      dashboardId,
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
     };
-    const docRef = await addDoc(collection(db, COLLECTIONS.WEBSITE_TASKS), taskData);
+    const docRef = await addDoc(tasksRef, taskData);
     return docRef.id;
   } catch (error) {
     console.error('Error creating website task:', error);
@@ -494,12 +519,23 @@ export const createWebsiteTask = async (
 };
 
 export const updateWebsiteTask = async (
+  clientId: string,
+  dashboardId: string,
   taskId: string,
   updates: Partial<WebsiteTask>
 ): Promise<void> => {
   try {
     const db = getDb();
-    await updateDoc(doc(db, COLLECTIONS.WEBSITE_TASKS, taskId), {
+    const taskRef = doc(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_TASKS,
+      taskId
+    );
+    await updateDoc(taskRef, {
       ...updates,
       updatedAt: Timestamp.now(),
     });
@@ -509,10 +545,23 @@ export const updateWebsiteTask = async (
   }
 };
 
-export const deleteWebsiteTask = async (taskId: string): Promise<void> => {
+export const deleteWebsiteTask = async (
+  clientId: string,
+  dashboardId: string,
+  taskId: string
+): Promise<void> => {
   try {
     const db = getDb();
-    await updateDoc(doc(db, COLLECTIONS.WEBSITE_TASKS, taskId), {
+    const taskRef = doc(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_TASKS,
+      taskId
+    );
+    await updateDoc(taskRef, {
       deletedAt: Timestamp.now(),
     });
   } catch (error) {
@@ -528,12 +577,15 @@ export const getWebsiteMilestones = async (
 ): Promise<(WebsiteMilestone & { id: string })[]> => {
   try {
     const db = getDb();
-    const q = query(
-      collection(db, COLLECTIONS.WEBSITE_MILESTONES),
-      where('clientId', '==', clientId),
-      where('dashboardId', '==', dashboardId),
-      orderBy('dueDate', 'asc')
+    const milestonesRef = collection(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_MILESTONES
     );
+    const q = query(milestonesRef, orderBy('dueDate', 'asc'));
     const snapshot = await getDocs(q);
     return snapshot.docs.map(doc => ({
       id: doc.id,
@@ -554,14 +606,20 @@ export const createWebsiteMilestone = async (
 ): Promise<string> => {
   try {
     const db = getDb();
+    const milestonesRef = collection(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_MILESTONES
+    );
     const milestoneData = {
       ...milestone,
-      clientId,
-      dashboardId,
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
     };
-    const docRef = await addDoc(collection(db, COLLECTIONS.WEBSITE_MILESTONES), milestoneData);
+    const docRef = await addDoc(milestonesRef, milestoneData);
     return docRef.id;
   } catch (error) {
     console.error('Error creating website milestone:', error);
@@ -570,12 +628,23 @@ export const createWebsiteMilestone = async (
 };
 
 export const updateWebsiteMilestone = async (
+  clientId: string,
+  dashboardId: string,
   milestoneId: string,
   updates: Partial<WebsiteMilestone>
 ): Promise<void> => {
   try {
     const db = getDb();
-    await updateDoc(doc(db, COLLECTIONS.WEBSITE_MILESTONES, milestoneId), {
+    const milestoneRef = doc(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_MILESTONES,
+      milestoneId
+    );
+    await updateDoc(milestoneRef, {
       ...updates,
       updatedAt: Timestamp.now(),
     });
@@ -585,10 +654,23 @@ export const updateWebsiteMilestone = async (
   }
 };
 
-export const deleteWebsiteMilestone = async (milestoneId: string): Promise<void> => {
+export const deleteWebsiteMilestone = async (
+  clientId: string,
+  dashboardId: string,
+  milestoneId: string
+): Promise<void> => {
   try {
     const db = getDb();
-    await updateDoc(doc(db, COLLECTIONS.WEBSITE_MILESTONES, milestoneId), {
+    const milestoneRef = doc(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_MILESTONES,
+      milestoneId
+    );
+    await updateDoc(milestoneRef, {
       deletedAt: Timestamp.now(),
     });
   } catch (error) {
@@ -604,13 +686,15 @@ export const getWebsiteChanges = async (
 ): Promise<(WebsiteChange & { id: string })[]> => {
   try {
     const db = getDb();
-    const q = query(
-      collection(db, COLLECTIONS.WEBSITE_CHANGES),
-      where('clientId', '==', clientId),
-      where('dashboardId', '==', dashboardId),
-      orderBy('date', 'desc'),
-      limit(20)
+    const changesRef = collection(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_CHANGES
     );
+    const q = query(changesRef, orderBy('date', 'desc'), limit(20));
     const snapshot = await getDocs(q);
     return snapshot.docs.map(doc => ({
       id: doc.id,
@@ -630,13 +714,19 @@ export const createWebsiteChange = async (
 ): Promise<string> => {
   try {
     const db = getDb();
+    const changesRef = collection(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_CHANGES
+    );
     const changeData = {
       ...change,
-      clientId,
-      dashboardId,
       createdAt: Timestamp.now(),
     };
-    const docRef = await addDoc(collection(db, COLLECTIONS.WEBSITE_CHANGES), changeData);
+    const docRef = await addDoc(changesRef, changeData);
     return docRef.id;
   } catch (error) {
     console.error('Error creating website change:', error);
@@ -644,10 +734,23 @@ export const createWebsiteChange = async (
   }
 };
 
-export const deleteWebsiteChange = async (changeId: string): Promise<void> => {
+export const deleteWebsiteChange = async (
+  clientId: string,
+  dashboardId: string,
+  changeId: string
+): Promise<void> => {
   try {
     const db = getDb();
-    await updateDoc(doc(db, COLLECTIONS.WEBSITE_CHANGES, changeId), {
+    const changeRef = doc(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_CHANGES,
+      changeId
+    );
+    await updateDoc(changeRef, {
       deletedAt: Timestamp.now(),
     });
   } catch (error) {
@@ -663,7 +766,15 @@ export const getWebsitePerformance = async (
 ): Promise<WebsitePerformance | null> => {
   try {
     const db = getDb();
-    const docRef = doc(db, COLLECTIONS.WEBSITE_PERFORMANCE, `${clientId}_${dashboardId}`);
+    const docRef = doc(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_PERFORMANCE,
+      'performance'
+    );
     const docSnap = await getDoc(docRef);
 
     if (docSnap.exists()) {
@@ -686,7 +797,15 @@ export const updateWebsitePerformance = async (
 ): Promise<void> => {
   try {
     const db = getDb();
-    const docRef = doc(db, COLLECTIONS.WEBSITE_PERFORMANCE, `${clientId}_${dashboardId}`);
+    const docRef = doc(
+      db,
+      COLLECTIONS.CLIENTS,
+      clientId,
+      COLLECTIONS.DASHBOARDS,
+      dashboardId,
+      COLLECTIONS.WEBSITE_PERFORMANCE,
+      'performance'
+    );
     await setDoc(docRef, {
       ...performance,
       updatedAt: Timestamp.now(),

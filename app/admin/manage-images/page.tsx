@@ -313,8 +313,8 @@ export default function ManageImagesPage() {
               Showing {filteredPosts.length} post{filteredPosts.length !== 1 ? 's' : ''}
             </p>
 
-            {filteredPosts.map(post => (
-              <Card key={post.postId}>
+            {filteredPosts.map((post, index) => (
+              <Card key={`${post.reportId}-${post.postId}-${index}`}>
                 <CardContent className="pt-6">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                     {/* Image Preview */}
