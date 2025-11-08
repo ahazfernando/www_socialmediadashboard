@@ -135,41 +135,39 @@ export function TicketDetail({ ticket: initialTicket, dashboards, isAdmin, userD
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 mb-4">
         <Button variant="ghost" size="sm" onClick={onBack}>
           <ArrowLeft className="h-4 w-4 mr-2" />
-          Back
+          <span className="hidden sm:inline">Back</span>
         </Button>
       </div>
 
       <Card>
         <CardHeader>
           <div className="space-y-4">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
-                <CardTitle className="text-2xl mb-2">{ticket.title}</CardTitle>
-                <CardDescription>{ticket.description}</CardDescription>
-              </div>
+            <div className="flex flex-col gap-3">
+              <CardTitle className="text-xl sm:text-2xl">{ticket.title}</CardTitle>
+              <CardDescription className="text-sm">{ticket.description}</CardDescription>
             </div>
 
             {/* Ticket Metadata */}
-            <div className="flex flex-wrap items-center gap-3">
-              <Badge className={`${statusColors[ticket.status]} text-white`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className={`${statusColors[ticket.status]} text-white text-xs`}>
                 {ticket.status}
               </Badge>
-              <Badge className={`${priorityColors[ticket.priority]} text-white`}>
+              <Badge className={`${priorityColors[ticket.priority]} text-white text-xs`}>
                 {ticket.priority}
               </Badge>
-              <Badge variant="outline">{ticket.category}</Badge>
+              <Badge variant="outline" className="text-xs">{ticket.category}</Badge>
               {ticket.dashboardId && (
-                <Badge variant="outline">
+                <Badge variant="outline" className="text-xs">
                   {getDashboardName(ticket.dashboardId)}
                 </Badge>
               )}
             </div>
 
             {/* Ticket Info */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-4 border-t text-sm">
               <div>
                 <p className="text-muted-foreground mb-1">Created by</p>
                 <p className="font-medium">{ticket.createdByName}</p>
@@ -192,15 +190,15 @@ export function TicketDetail({ ticket: initialTicket, dashboards, isAdmin, userD
 
             {/* Admin Controls */}
             {isAdmin && (
-              <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-4 border-t">
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Status</label>
+                  <label className="text-xs sm:text-sm font-medium mb-2 block">Status</label>
                   <Select
                     value={ticket.status}
                     onValueChange={(value) => handleStatusChange(value as TicketStatus)}
                     disabled={updatingStatus}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className="text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -213,12 +211,12 @@ export function TicketDetail({ ticket: initialTicket, dashboards, isAdmin, userD
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Priority</label>
+                  <label className="text-xs sm:text-sm font-medium mb-2 block">Priority</label>
                   <Select
                     value={ticket.priority}
                     onValueChange={(value) => handlePriorityChange(value as TicketPriority)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className="text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -237,8 +235,8 @@ export function TicketDetail({ ticket: initialTicket, dashboards, isAdmin, userD
         <CardContent className="space-y-4">
           {/* Messages Thread */}
           <div>
-            <h3 className="font-semibold mb-4">Conversation</h3>
-            <ScrollArea className="h-[400px] border rounded-none p-4" ref={scrollRef}>
+            <h3 className="text-sm sm:text-base font-semibold mb-3 sm:mb-4">Conversation</h3>
+            <ScrollArea className="h-[300px] sm:h-[400px] border rounded-none p-3 sm:p-4" ref={scrollRef}>
               {loading ? (
                 <div className="flex justify-center items-center h-full">
                   <LoadingSpinner size="md" />
@@ -249,7 +247,7 @@ export function TicketDetail({ ticket: initialTicket, dashboards, isAdmin, userD
                   <p className="text-xs">Start the conversation below</p>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   {messages.map((message) => {
                     const isOwnMessage = message.senderId === getCurrentUser()?.uid;
                     return (
@@ -258,28 +256,28 @@ export function TicketDetail({ ticket: initialTicket, dashboards, isAdmin, userD
                         className={`flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`}
                       >
                         <div
-                          className={`max-w-[80%] rounded-none px-4 py-3 ${
+                          className={`max-w-[85%] sm:max-w-[80%] rounded-none px-3 sm:px-4 py-2 sm:py-3 ${
                             isOwnMessage
                               ? 'bg-primary text-primary-foreground'
                               : 'bg-muted'
                           }`}
                         >
-                          <div className="flex items-center gap-2 mb-2">
-                            <User className="h-3 w-3" />
-                            <span className="text-xs font-semibold">
+                          <div className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
+                            <User className="h-3 w-3 shrink-0" />
+                            <span className="text-xs font-semibold truncate">
                               {message.senderName}
                             </span>
                             <Badge
                               variant="outline"
-                              className={`text-xs ${isOwnMessage ? 'border-primary-foreground/50 text-primary-foreground' : ''}`}
+                              className={`text-xs shrink-0 ${isOwnMessage ? 'border-primary-foreground/50 text-primary-foreground' : ''}`}
                             >
                               {message.senderRole}
                             </Badge>
                           </div>
-                          <p className="text-sm whitespace-pre-wrap mb-2">{message.content}</p>
+                          <p className="text-xs sm:text-sm whitespace-pre-wrap mb-1.5 sm:mb-2 break-words">{message.content}</p>
                           <div className="flex items-center gap-1 text-xs opacity-70">
-                            <Clock className="h-3 w-3" />
-                            <span>
+                            <Clock className="h-3 w-3 shrink-0" />
+                            <span className="text-xs">
                               {formatDistanceToNow(message.createdAt, { addSuffix: true })}
                             </span>
                           </div>
@@ -294,13 +292,13 @@ export function TicketDetail({ ticket: initialTicket, dashboards, isAdmin, userD
 
           {/* Message Input */}
           {ticket.status !== 'closed' && (
-            <div className="flex gap-2">
+            <div className="flex gap-2 items-end">
               <Textarea
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder="Type your message..."
-                className="resize-none"
-                rows={3}
+                className="resize-none min-h-[40px] max-h-[120px]"
+                rows={1}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
@@ -311,14 +309,13 @@ export function TicketDetail({ ticket: initialTicket, dashboards, isAdmin, userD
               <Button
                 onClick={handleSendMessage}
                 disabled={sending || !newMessage.trim()}
-                className="h-full px-4"
+                className="h-10 px-4 shrink-0"
               >
                 {sending ? (
                   <LoadingSpinner size="sm" className="border-white border-t-transparent" />
                 ) : (
                   <>
                     <Send className="h-4 w-4 mr-2" />
-                    Send
                   </>
                 )}
               </Button>
