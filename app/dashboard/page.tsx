@@ -283,7 +283,7 @@ export default function DashboardPage() {
                           value: 'overview',
                           label: 'Performance Overview',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 <LinkedInWeeklyOverviewChart reports={linkedInReports} />
                                 <LinkedInDailyPerformanceChart dailyData={latestLinkedInReport.dailyData} />
@@ -295,7 +295,7 @@ export default function DashboardPage() {
                           value: 'growth',
                           label: 'Growth Analytics',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <LinkedInFollowerGrowthChart reports={linkedInReports} />
                             </div>
                           )
@@ -304,7 +304,7 @@ export default function DashboardPage() {
                           value: 'analytics',
                           label: 'Detailed Analytics',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 <LinkedInEngagementBreakdownChart dailyData={latestLinkedInReport.dailyData} />
                                 <LinkedInPageVisitorsChart dailyData={latestLinkedInReport.dailyData} />
@@ -316,7 +316,7 @@ export default function DashboardPage() {
                           value: 'communication',
                           label: 'Support Tickets',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <TicketTab
                                 clientId={userData.clientId!}
                                 userDisplayName={userData.displayName}
@@ -436,7 +436,7 @@ export default function DashboardPage() {
                           label: 'Performance Overview',
                           mobileLabel: 'Performance',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 <WeeklyOverviewChart reports={reports} />
                                 <DailyPerformanceChart dailyData={latestReport.dailyData} />
@@ -449,7 +449,7 @@ export default function DashboardPage() {
                           label: 'Growth Analytics',
                           mobileLabel: 'Growth',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <FollowerGrowthChart reports={reports} />
                             </div>
                           )
@@ -459,7 +459,7 @@ export default function DashboardPage() {
                           label: 'Recent Posts',
                           mobileLabel: 'Posts',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <PostsGrid reports={reports} platform={platform} />
                             </div>
                           )
@@ -469,7 +469,7 @@ export default function DashboardPage() {
                           label: 'Support Tickets',
                           mobileLabel: 'Tickets',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <TicketTab
                                 clientId={userData.clientId!}
                                 userDisplayName={userData.displayName}
@@ -582,8 +582,8 @@ export default function DashboardPage() {
                           label: 'Performance Overview',
                           mobileLabel: 'Performance',
                           content: (
-                            <div className="space-y-6">
-                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 px-2 sm:px-0">
+                            <div className="space-y-6 px-2 sm:px-0">
+                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                 <WeeklyOverviewChart reports={reports} />
                                 <DailyPerformanceChart dailyData={latestReport.dailyData} />
                               </div>
@@ -595,7 +595,7 @@ export default function DashboardPage() {
                           label: 'Growth Analytics',
                           mobileLabel: 'Growth',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <FollowerGrowthChart reports={reports} />
                             </div>
                           )
@@ -605,7 +605,7 @@ export default function DashboardPage() {
                           label: 'Recent Posts',
                           mobileLabel: 'Posts',
                           content: (
-                            <div className="space-y-6 mx-2">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <PostsGrid reports={reports} platform={platform} />
                             </div>
                           )
@@ -615,7 +615,7 @@ export default function DashboardPage() {
                           label: 'Support Tickets',
                           mobileLabel: 'Tickets',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 px-2 sm:px-0">
                               <TicketTab
                                 clientId={userData.clientId!}
                                 userDisplayName={userData.displayName}

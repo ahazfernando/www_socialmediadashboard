@@ -239,7 +239,7 @@ export function DailyPerformanceChart({ dailyData }: DailyPerformanceChartProps)
   );
 
   return (
-    <Card className='mx-2'>
+    <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>Daily Activity In The Past Week</CardTitle>

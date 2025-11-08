@@ -72,7 +72,7 @@ export function TicketList({ tickets, dashboards, isAdmin, onCreateTicket, onSel
   return (
     <Card className='p-2'>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <CardTitle className="flex items-center gap-2">
               <TicketIcon className="h-5 w-5" />
@@ -82,7 +82,7 @@ export function TicketList({ tickets, dashboards, isAdmin, onCreateTicket, onSel
               {isAdmin ? 'Manage client support requests' : 'Track your support requests'}
             </CardDescription>
           </div>
-          <Button onClick={onCreateTicket} disabled={disableCreateTicket}>
+          <Button onClick={onCreateTicket} disabled={disableCreateTicket} className="w-full sm:w-auto">
             <Plus className="h-4 w-4 mr-2" />
             New Ticket
           </Button>
@@ -173,42 +173,40 @@ export function TicketList({ tickets, dashboards, isAdmin, onCreateTicket, onSel
               <div
                 key={ticket.id}
                 onClick={() => onSelectTicket(ticket.id!)}
-                className="border rounded-none p-4 hover:bg-muted/50 cursor-pointer transition-colors"
+                className="border rounded-none p-3 sm:p-4 hover:bg-muted/50 cursor-pointer transition-colors"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-semibold truncate">{ticket.title}</h3>
-                      <Badge className={`${statusColors[ticket.status]} text-white`}>
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                    <h3 className="font-semibold text-sm sm:text-base">{ticket.title}</h3>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge className={`${statusColors[ticket.status]} text-white text-xs`}>
                         {ticket.status}
                       </Badge>
-                      <Badge className={`${priorityColors[ticket.priority]} text-white`}>
+                      <Badge className={`${priorityColors[ticket.priority]} text-white text-xs`}>
                         {ticket.priority}
                       </Badge>
                     </div>
+                  </div>
 
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
-                      {ticket.description}
-                    </p>
+                  <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">
+                    {ticket.description}
+                  </p>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Badge variant="outline" className="text-xs">
-                          {ticket.category}
-                        </Badge>
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-2 sm:gap-4 text-xs text-muted-foreground">
+                    <Badge variant="outline" className="text-xs w-fit">
+                      {ticket.category}
+                    </Badge>
+                    {ticket.dashboardId && (
+                      <span className="truncate">
+                        Dashboard: {getDashboardName(ticket.dashboardId)}
                       </span>
-                      {ticket.dashboardId && (
-                        <span className="flex items-center gap-1">
-                          Dashboard: {getDashboardName(ticket.dashboardId)}
-                        </span>
-                      )}
-                      <span>
-                        Created {formatDistanceToNow(ticket.createdAt, { addSuffix: true })}
-                      </span>
-                      <span>
-                        by {ticket.createdByName}
-                      </span>
-                    </div>
+                    )}
+                    <span className="whitespace-nowrap">
+                      Created {formatDistanceToNow(ticket.createdAt, { addSuffix: true })}
+                    </span>
+                    <span className="truncate">
+                      by {ticket.createdByName}
+                    </span>
                   </div>
                 </div>
               </div>
