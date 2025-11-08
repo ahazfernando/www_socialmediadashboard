@@ -70,7 +70,7 @@ export function WeeklyOverviewChart({ reports }: WeeklyOverviewChartProps) {
   }));
 
   return (
-    <Card>
+    <Card className='px-2 sm:px-0'>
       <CardHeader>
         <CardTitle>Page Performance Over Time</CardTitle>
       </CardHeader>
@@ -239,7 +239,7 @@ export function DailyPerformanceChart({ dailyData }: DailyPerformanceChartProps)
   );
 
   return (
-    <Card>
+    <Card className='mx-2'>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>Daily Activity In The Past Week</CardTitle>
@@ -309,7 +309,7 @@ export function FollowerGrowthChart({ reports }: FollowerGrowthChartProps) {
   }));
 
   return (
-    <Card>
+    <Card className='mx-2'>
       <CardHeader>
         <CardTitle>New Followers Per Week</CardTitle>
       </CardHeader>

@@ -196,7 +196,7 @@ export default function WebsiteDashboardPage() {
       <div className="flex flex-col min-h-screen">
         <Header
           onLogout={handleLogout}
-          showSidebarTrigger={false}
+          showSidebarTrigger={true}
           showDashboardSwitcher={true}
           onDashboardSwitch={handleDashboardSwitch}
         />
@@ -231,7 +231,7 @@ export default function WebsiteDashboardPage() {
               </div>
 
               {/* KPI Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-end relative z-10">
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-end relative z-10 bg-amber-300">
                 <KPICard
                   title="Tasks Done"
                   value={dashboardData.summary.tasksCompleted}

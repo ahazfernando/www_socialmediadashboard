@@ -73,7 +73,7 @@ export function AppSidebar({
         {/* Dashboards Section - For Clients */}
         {userData?.role === "client" && dashboards.length > 0 && (
           <SidebarGroup>
-            <SidebarGroupLabel>Dashboards</SidebarGroupLabel>
+            <SidebarGroupLabel>All Social Media</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {dashboards.map((dashboard) => {

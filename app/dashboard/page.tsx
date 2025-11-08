@@ -204,7 +204,7 @@ export default function DashboardPage() {
                       </div>
 
                       {/* KPI Cards */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-end relative z-10">
+                      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-end relative z-10 px-2 sm:px-0">
                       <KPICard
                         title="Total Impressions"
                         value={latestLinkedInReport.summary.totalImpressions}
@@ -338,7 +338,7 @@ export default function DashboardPage() {
                       </div>
 
                       {/* KPI Cards */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mt-2 items-end relative z-10">
+                      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mt-2 items-end relative z-10 px-2 sm:px-0">
                       <KPICard
                         title="Total Views"
                         value={latestReport.summary.totalViews}
@@ -466,7 +466,7 @@ export default function DashboardPage() {
                 return (
                   <>
                     {/* Background Image Section */}
-                    <div className="relative mb-6">
+                    <div className="relative mb-6 px-2">
                       {/* Background Image */}
                       <div className="absolute inset-0 overflow-hidden -mx-2 sm:-mx-4 lg:-mx-6 -mt-4 sm:-mt-6" style={{ height: '90%' }}>
                         <Image
@@ -491,7 +491,7 @@ export default function DashboardPage() {
                       </div>
 
                       {/* KPI Cards */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mt-2 items-end relative z-10">
+                      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mt-2 items-end relative z-10 px-2 sm:px-0">
                       <KPICard
                         title="Total Views"
                         value={latestReport.summary.totalViews}
@@ -560,7 +560,7 @@ export default function DashboardPage() {
                           mobileLabel: 'Performance',
                           content: (
                             <div className="space-y-6">
-                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 px-2 sm:px-0">
                                 <WeeklyOverviewChart reports={reports} />
                                 <DailyPerformanceChart dailyData={latestReport.dailyData} />
                               </div>
@@ -582,7 +582,7 @@ export default function DashboardPage() {
                           label: 'Recent Posts',
                           mobileLabel: 'Posts',
                           content: (
-                            <div className="space-y-6">
+                            <div className="space-y-6 mx-2">
                               <PostsGrid reports={reports} platform={platform} />
                             </div>
                           )

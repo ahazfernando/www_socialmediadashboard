@@ -64,7 +64,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen px-5">
       <Header showLogout={false} />
       <div className="flex flex-1 items-center justify-center bg-background">
         <Card className="w-full max-w-md">

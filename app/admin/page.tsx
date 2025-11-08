@@ -67,7 +67,7 @@ export default function AdminDashboardPage() {
               </Card>
 
               <Card
-                className="cursor-pointer hover:border-primary transition-all hover:shadow-lg"
+                className="cursor-pointer hover:border-primary transition-all hover:shadow-lg mx-2"
                 onClick={() => navigateTo('/admin/communications')}
               >
                 <CardHeader>

@@ -81,16 +81,16 @@ export function KPICard({
   });
 
   return (
-    <Card className="relative overflow-hidden bg-card backdrop-blur-sm border-border/50 hover:shadow-lg transition-all duration-300 h-48 rounded-none">
+    <Card className="relative overflow-hidden bg-card backdrop-blur-sm border-border/50 hover:shadow-lg transition-all duration-300 aspect-square sm:aspect-auto sm:h-48 rounded-none">
       {/* Background Chart */}
       <div className="absolute inset-0 opacity-20 pointer-events-none mt-20">
         <MiniChart data={chartData} color={colors.hex} />
       </div>
 
       {/* Card Content */}
-      <CardContent className="relative z-10 p-4 h-full flex items-center justify-start">
+      <CardContent className="relative z-10 p-3 sm:p-4 h-full flex items-center justify-start">
         {/* Column aligned left but vertically centered */}
-        <div className="flex flex-col items-start justify-center gap-2 w-full">
+        <div className="flex flex-col items-start justify-center gap-1.5 sm:gap-2 w-full">
           {/* Change percentage */}
           <div className={cn('flex items-center gap-1 text-xs font-medium', getChangeColor())}>
             <ChangeIcon className="h-3 w-3" />
@@ -102,11 +102,11 @@ export function KPICard({
             <div className={cn('p-1.5 rounded-none', colors.bg)}>
               <Icon className={cn('h-4 w-4', colors.icon)} />
             </div>
-            <p className="text-sm font-medium text-foreground leading-tight">{title}</p>
+            <p className="text-xs sm:text-sm font-medium text-foreground leading-tight">{title}</p>
           </div>
 
           {/* Value */}
-          <p className="text-5xl font-bold text-foreground leading-tight">{formatValue(value)}</p>
+          <p className="text-3xl sm:text-5xl font-bold text-foreground leading-tight">{formatValue(value)}</p>
         </div>
       </CardContent>
     </Card>

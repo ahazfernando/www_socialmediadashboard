@@ -70,7 +70,7 @@ export function TicketList({ tickets, dashboards, isAdmin, onCreateTicket, onSel
   };
 
   return (
-    <Card>
+    <Card className='p-2'>
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
