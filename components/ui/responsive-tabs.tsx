@@ -38,7 +38,7 @@ export function ResponsiveTabs({ defaultValue, tabs, className }: ResponsiveTabs
       </TabsList>
 
       {/* Mobile & Tablet: Dropdown */}
-      <div className="lg:hidden mb-4">
+      <div className="lg:hidden mb-4 mx-2">
         <DropdownMenu>
           <DropdownMenuTrigger className="flex items-center justify-between w-full rounded-none border border-input bg-background px-4 py-2 text-sm ring-offset-background hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
             <span>{activeTabLabel}</span>

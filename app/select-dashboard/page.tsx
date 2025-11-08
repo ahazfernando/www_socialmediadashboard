@@ -83,13 +83,13 @@ export default function SelectDashboardPage() {
 
   return (
     <ProtectedRoute allowedRoles={['client']}>
-      <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-screen px-1">
         <Header onLogout={handleLogout} showLogout={true} showSidebarTrigger={false} />
 
         <main className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
           <div className="w-full max-w-4xl">
             <div className="text-center mb-8">
-              <h1 className="text-3xl sm:text-4xl font-bold mb-2">Select Dashboard Type</h1>
+              <h1 className="text-3xl sm:text-4xl font-bold mb-2">Select Dashboard</h1>
               <p className="text-muted-foreground">Choose which dashboard you'd like to view</p>
             </div>
 
@@ -110,21 +110,6 @@ export default function SelectDashboardPage() {
                       View your social media performance metrics
                     </CardDescription>
                   </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      <p className="text-sm text-muted-foreground text-center">Available platforms:</p>
-                      <div className="flex flex-wrap justify-center gap-2">
-                        {dashboardsByType['marketing'].map((d) => (
-                          <span
-                            key={d.id}
-                            className="inline-flex items-center rounded-none bg-secondary px-3 py-1 text-xs font-medium"
-                          >
-                            {d.platform.charAt(0).toUpperCase() + d.platform.slice(1)}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </CardContent>
                 </Card>
               )}
 
@@ -144,21 +129,6 @@ export default function SelectDashboardPage() {
                       View your website development progress and metrics
                     </CardDescription>
                   </CardHeader>
-                  <CardContent>
-                    <div className="space-y-2">
-                      <p className="text-sm text-muted-foreground text-center">Available projects:</p>
-                      <div className="flex flex-wrap justify-center gap-2">
-                        {dashboardsByType['website-development'].map((d) => (
-                          <span
-                            key={d.id}
-                            className="inline-flex items-center rounded-none bg-secondary px-3 py-1 text-xs font-medium"
-                          >
-                            {d.platformPageName}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </CardContent>
                 </Card>
               )}
             </div>

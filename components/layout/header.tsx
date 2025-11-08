@@ -1,11 +1,11 @@
 'use client'
 
 import Image from 'next/image'
-import { LogOut, LayoutDashboard } from 'lucide-react'
+import { LogOut, LayoutDashboard, Menu } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
-import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
+import { SidebarTrigger } from '../ui/sidebar'
 
 interface HeaderProps {
   onLogout?: () => void
@@ -37,7 +37,7 @@ export function Header({
     <header className="flex h-16 shrink-0 items-center justify-between border-b bg-background px-4 lg:px-6">
       <div className="flex items-center gap-4">
         {showSidebarTrigger && (
-          <SidebarTrigger className="lg:hidden" aria-label="Toggle sidebar" />
+          <SidebarTrigger className="lg:hidden h-10" aria-label="Toggle sidebar" />
         )}
         <Image
           src={logoSrc}
