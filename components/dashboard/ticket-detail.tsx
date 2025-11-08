@@ -315,7 +315,7 @@ export function TicketDetail({ ticket: initialTicket, dashboards, isAdmin, userD
                   <LoadingSpinner size="sm" className="border-white border-t-transparent" />
                 ) : (
                   <>
-                    <Send className="h-4 w-4 mr-2" />
+                    <Send className="h-4 w-4" />
                   </>
                 )}
               </Button>
