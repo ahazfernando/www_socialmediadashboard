@@ -54,6 +54,23 @@ export const getAllClients = async (): Promise<(Client & { id: string })[]> => {
   }
 };
 
+export const getClient = async (clientId: string): Promise<(Client & { id: string }) | null> => {
+  try {
+    const db = getDb();
+    const clientDoc = await getDoc(doc(db, COLLECTIONS.CLIENTS, clientId));
+    if (clientDoc.exists()) {
+      return {
+        id: clientDoc.id,
+        ...clientDoc.data(),
+      } as Client & { id: string };
+    }
+    return null;
+  } catch (error) {
+    console.error('Error fetching client:', error);
+    return null;
+  }
+};
+
 // Dashboards
 export const getDashboards = async (clientId: string): Promise<(Dashboard & { id: string })[]> => {
   try {

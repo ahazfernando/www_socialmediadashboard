@@ -11,8 +11,8 @@ import { ResponsiveTabs } from '@/components/ui/responsive-tabs';
 import { Header } from '@/components/layout/header';
 import { TicketTab } from '@/components/dashboard/ticket-tab';
 import { logout, getCurrentUser, getUserData } from '@/lib/firebase/auth';
-import { getDashboards } from '@/lib/firebase/firestore';
-import type { User, Dashboard } from '@/lib/types/firestore';
+import { getDashboards, getClient } from '@/lib/firebase/firestore';
+import type { User, Dashboard, Client } from '@/lib/types/firestore';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Progress } from '@/components/ui/progress';
 import { useTheme } from 'next-themes';
@@ -54,6 +54,7 @@ const defaultWebsiteDashboardData = {
 
 export default function WebsiteDashboardPage() {
   const [userData, setUserData] = useState<User | null>(null);
+  const [clientData, setClientData] = useState<(Client & { id: string }) | null>(null);
   const [dashboards, setDashboards] = useState<(Dashboard & { id: string })[]>([]);
   const [selectedDashboard, setSelectedDashboard] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -84,12 +85,17 @@ export default function WebsiteDashboardPage() {
         const data = await getUserData(user.uid);
         setUserData(data);
 
-        // Load website dashboards
+        // Load website dashboards and client data
         if (data?.clientId) {
-          const allDashboards = await getDashboards(data.clientId);
+          const [allDashboards, client] = await Promise.all([
+            getDashboards(data.clientId),
+            getClient(data.clientId)
+          ]);
+
           // Filter only website-development type
           const websiteDashboards = allDashboards.filter(d => d.type === 'website-development');
           setDashboards(websiteDashboards);
+          setClientData(client);
 
           if (websiteDashboards.length > 0) {
             setSelectedDashboard(websiteDashboards[0].id);
@@ -161,6 +167,23 @@ export default function WebsiteDashboardPage() {
     ? tasks
     : tasks.filter((t: WebsiteTask) => t.status === taskFilter);
 
+  // Get current dashboard data and contact name from client
+  const currentDashboard = dashboards.find(d => d.id === selectedDashboard);
+  const contactName = clientData?.contactPersonFirstName || 'there';
+  const dashboardType = currentDashboard?.type || 'website-development';
+
+  // Generate description based on dashboard type
+  const getGreetingDescription = (type: string) => {
+    switch (type) {
+      case 'website-development':
+        return 'View your website development progress';
+      case 'marketing':
+        return 'View your marketing performance metrics';
+      default:
+        return 'View your dashboard';
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'done': return 'bg-green-500';
@@ -196,7 +219,7 @@ export default function WebsiteDashboardPage() {
       <div className="flex flex-col min-h-screen">
         <Header
           onLogout={handleLogout}
-          showSidebarTrigger={true}
+          showSidebarTrigger={false}
           showDashboardSwitcher={true}
           onDashboardSwitch={handleDashboardSwitch}
         />
@@ -223,15 +246,15 @@ export default function WebsiteDashboardPage() {
               {/* Greeting */}
               <div className="mb-5 relative z-10">
                 <h1 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight ${currentTheme === 'dark' ? 'text-white' : 'text-black'}`}>
-                  Hello! Bilal
+                  Hello! {contactName}
                 </h1>
                 <span className={`text-xs sm:text-sm font-medium block drop-shadow-lg ${currentTheme === 'dark' ? 'text-white' : 'text-black'}`}>
-                  View your website development progress
+                  {getGreetingDescription(dashboardType)}
                 </span>
               </div>
 
               {/* KPI Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-end relative z-10 bg-amber-300">
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-end relative z-10">
                 <KPICard
                   title="Tasks Done"
                   value={dashboardData.summary.tasksCompleted}

@@ -11,6 +11,7 @@ export interface User {
 
 export interface Client {
   clientName: string;
+  contactPersonFirstName?: string; // Contact person's first name for greetings
   createdAt?: Date;
   updatedAt?: Date;
 }
