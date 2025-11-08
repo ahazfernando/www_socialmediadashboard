@@ -11,12 +11,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { ResponsiveTabs } from '@/components/ui/responsive-tabs';
-import { getDashboards, getWeeklyReports, getLatestWeeklyReport, getLinkedInWeeklyReports, getLatestLinkedInWeeklyReport } from '@/lib/firebase/firestore';
+import { getDashboards, getWeeklyReports, getLatestWeeklyReport, getLinkedInWeeklyReports, getLatestLinkedInWeeklyReport, getClient } from '@/lib/firebase/firestore';
 import { getCurrentUser, getUserData } from '@/lib/firebase/auth';
 import { useTheme } from 'next-themes';
 import { logout } from '@/lib/firebase/auth';
 import { useRouter } from 'next/navigation';
-import type { Dashboard, WeeklyReport, LinkedInWeeklyReport, User } from '@/lib/types/firestore';
+import type { Dashboard, WeeklyReport, LinkedInWeeklyReport, User, Client } from '@/lib/types/firestore';
 import { PostsGrid } from '@/components/dashboard/posts-grid';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { TicketTab } from '@/components/dashboard/ticket-tab';
@@ -24,6 +24,7 @@ import { Header } from '@/components/layout/header';
 
 export default function DashboardPage() {
   const [userData, setUserData] = useState<User | null>(null);
+  const [clientData, setClientData] = useState<(Client & { id: string }) | null>(null);
   const [dashboards, setDashboards] = useState<(Dashboard & { id: string })[]>([]);
   const [selectedDashboard, setSelectedDashboard] = useState<string>('');
   const [reports, setReports] = useState<WeeklyReport[]>([]);
@@ -53,10 +54,16 @@ export default function DashboardPage() {
 
   const loadClientDashboard = async (clientId: string) => {
     try {
-      const allDashboards = await getDashboards(clientId);
+      const [allDashboards, client] = await Promise.all([
+        getDashboards(clientId),
+        getClient(clientId)
+      ]);
+
       // Filter only marketing dashboards
       const marketingDashboards = allDashboards.filter(d => d.type === 'marketing');
       setDashboards(marketingDashboards);
+      setClientData(client);
+
       if (marketingDashboards.length > 0) {
         setSelectedDashboard(marketingDashboards[0].id);
       }
@@ -174,6 +181,22 @@ export default function DashboardPage() {
               const platform = currentDashboard?.platform || 'facebook';
               const previousLinkedInReport = linkedInReports.length > 1 ? linkedInReports[1] : null;
 
+              // Get contact name from client and generate description
+              const contactName = clientData?.contactPersonFirstName || 'there';
+              const dashboardType = currentDashboard?.type || 'marketing';
+
+              const getGreetingDescription = (type: string, platform: string) => {
+                switch (type) {
+                  case 'marketing':
+                    if (platform === 'linkedin') return 'View your weekly social media performance';
+                    return 'View your weekly social media performance metrics thru this dashboard';
+                  case 'website-development':
+                    return 'View your website development progress';
+                  default:
+                    return 'View your dashboard';
+                }
+              };
+
               // LinkedIn Dashboard
               if (platform === 'linkedin' && latestLinkedInReport) {
                 return (
@@ -196,10 +219,10 @@ export default function DashboardPage() {
                       {/* Greeting */}
                       <div className="mb-5 relative z-10">
                         <h1 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight ${currentTheme === 'dark' ? 'text-white' : 'text-black'}`}>
-                          Hello! Bilal
+                          Hello! {contactName}
                         </h1>
                         <span className={`text-xs sm:text-sm font-medium block drop-shadow-lg ${currentTheme === 'dark' ? 'text-white' : 'text-black'}`}>
-                          View your weekly social media performance
+                          {getGreetingDescription(dashboardType, platform)}
                         </span>
                       </div>
 
@@ -330,10 +353,10 @@ export default function DashboardPage() {
                       {/* Greeting */}
                       <div className="mb-5 relative z-10">
                         <h1 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight ${currentTheme === 'dark' ? 'text-white' : 'text-black'}`}>
-                          Hello! Bilal
+                          Hello! {contactName}
                         </h1>
                         <span className={`text-xs sm:text-sm font-medium block drop-shadow-lg ${currentTheme === 'dark' ? 'text-white' : 'text-black'}`}>
-                          View your weekly social media performance metrics thru this dashboard
+                          {getGreetingDescription(dashboardType, platform)}
                         </span>
                       </div>
 
@@ -483,10 +506,10 @@ export default function DashboardPage() {
                       {/* Greeting */}
                       <div className="mb-5 relative z-10">
                         <h1 className={`text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight ${currentTheme === 'dark' ? 'text-white' : 'text-black'}`}>
-                          Hello! Bilal
+                          Hello! {contactName}
                         </h1>
                         <span className={`text-xs sm:text-sm font-medium block drop-shadow-lg ${currentTheme === 'dark' ? 'text-white' : 'text-black'}`}>
-                          View your weekly social media performance metrics thru this dashboard
+                          {getGreetingDescription(dashboardType, platform)}
                         </span>
                       </div>
 

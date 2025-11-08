@@ -42,7 +42,7 @@ import type {
   ChangeType
 } from '@/lib/types/firestore';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
-import { ArrowLeft, Globe, Plus, Pencil, Trash2, Save, X } from 'lucide-react';
+import { ArrowLeft, Globe, Plus, Pencil, Trash2, Save, X, Activity } from 'lucide-react';
 import { Header } from '@/components/layout/header';
 import { ResponsiveTabs } from '@/components/ui/responsive-tabs';
 
@@ -282,9 +282,20 @@ export default function ManageWebsitePage() {
                 </div>
               ) : (
                 <ResponsiveTabs
-                  defaultValue="tasks"
+                  defaultValue="summary"
                   className="w-full"
                   tabs={[
+                    {
+                      value: 'summary',
+                      label: 'KPI Summary',
+                      content: (
+                        <SummaryTab
+                          clientId={selectedClientId}
+                          dashboardId={selectedDashboardId}
+                          recalculateSummary={recalculateSummary}
+                        />
+                      )
+                    },
                     {
                       value: 'tasks',
                       label: 'Tasks',
@@ -909,6 +920,243 @@ function ChangesTab({ changes, setChanges, clientId, dashboardId }: any) {
           </Card>
         ))}
       </div>
+    </div>
+  );
+}
+
+// SummaryTab Component
+function SummaryTab({ clientId, dashboardId, recalculateSummary }: any) {
+  const [dashboardData, setDashboardData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [manualMode, setManualMode] = useState(false);
+  const [formData, setFormData] = useState({
+    tasksCompleted: 0,
+    tasksInProgress: 0,
+    tasksPending: 0,
+    projectProgress: 0,
+    tasksThisWeek: 0,
+    openIssues: 0
+  });
+
+  useEffect(() => {
+    loadSummaryData();
+  }, [clientId, dashboardId]);
+
+  const loadSummaryData = async () => {
+    setLoading(true);
+    try {
+      const data = await getWebsiteDashboardData(clientId, dashboardId);
+      if (data) {
+        setDashboardData(data);
+        setFormData(data.summary);
+      }
+    } catch (error) {
+      console.error('Error loading summary:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAutoCalculate = async () => {
+    setSaving(true);
+    try {
+      await recalculateSummary();
+      await loadSummaryData();
+      alert('KPI values recalculated successfully!');
+    } catch (error) {
+      console.error('Error recalculating:', error);
+      alert('Failed to recalculate KPI values');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleManualSave = async () => {
+    setSaving(true);
+    try {
+      await updateWebsiteDashboardData(clientId, dashboardId, {
+        clientId,
+        dashboardId,
+        summary: formData
+      } as any);
+      await loadSummaryData();
+      setManualMode(false);
+      alert('KPI values updated successfully!');
+    } catch (error) {
+      console.error('Error saving summary:', error);
+      alert('Failed to save KPI values');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-xl font-semibold">KPI Summary Values</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            These values are displayed as KPI cards on the client dashboard
+          </p>
+        </div>
+        <div className="flex gap-2">
+          {!manualMode ? (
+            <>
+              <Button onClick={handleAutoCalculate} disabled={saving} variant="outline">
+                <Activity className="h-4 w-4 mr-2" />
+                {saving ? 'Calculating...' : 'Auto-Calculate'}
+              </Button>
+              <Button onClick={() => setManualMode(true)} variant="outline">
+                <Pencil className="h-4 w-4 mr-2" />
+                Manual Edit
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button onClick={handleManualSave} disabled={saving}>
+                <Save className="h-4 w-4 mr-2" />
+                {saving ? 'Saving...' : 'Save Changes'}
+              </Button>
+              <Button onClick={() => {
+                setManualMode(false);
+                setFormData(dashboardData?.summary || formData);
+              }} variant="outline">
+                <X className="h-4 w-4 mr-2" />
+                Cancel
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Current KPI Values</CardTitle>
+          <CardDescription>
+            {manualMode
+              ? 'Edit the values manually below'
+              : 'Click "Auto-Calculate" to update based on tasks and milestones, or "Manual Edit" to set custom values'
+            }
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <Label htmlFor="tasksCompleted">Tasks Completed</Label>
+              <Input
+                id="tasksCompleted"
+                type="number"
+                min="0"
+                value={manualMode ? formData.tasksCompleted : (dashboardData?.summary?.tasksCompleted || 0)}
+                onChange={(e) => setFormData({ ...formData, tasksCompleted: parseInt(e.target.value) || 0 })}
+                disabled={!manualMode}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="tasksInProgress">Tasks In Progress</Label>
+              <Input
+                id="tasksInProgress"
+                type="number"
+                min="0"
+                value={manualMode ? formData.tasksInProgress : (dashboardData?.summary?.tasksInProgress || 0)}
+                onChange={(e) => setFormData({ ...formData, tasksInProgress: parseInt(e.target.value) || 0 })}
+                disabled={!manualMode}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="tasksPending">Tasks Pending</Label>
+              <Input
+                id="tasksPending"
+                type="number"
+                min="0"
+                value={manualMode ? formData.tasksPending : (dashboardData?.summary?.tasksPending || 0)}
+                onChange={(e) => setFormData({ ...formData, tasksPending: parseInt(e.target.value) || 0 })}
+                disabled={!manualMode}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="projectProgress">Project Progress (%)</Label>
+              <Input
+                id="projectProgress"
+                type="number"
+                min="0"
+                max="100"
+                value={manualMode ? formData.projectProgress : (dashboardData?.summary?.projectProgress || 0)}
+                onChange={(e) => setFormData({ ...formData, projectProgress: parseInt(e.target.value) || 0 })}
+                disabled={!manualMode}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="tasksThisWeek">Tasks This Week</Label>
+              <Input
+                id="tasksThisWeek"
+                type="number"
+                min="0"
+                value={manualMode ? formData.tasksThisWeek : (dashboardData?.summary?.tasksThisWeek || 0)}
+                onChange={(e) => setFormData({ ...formData, tasksThisWeek: parseInt(e.target.value) || 0 })}
+                disabled={!manualMode}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="openIssues">Open Issues</Label>
+              <Input
+                id="openIssues"
+                type="number"
+                min="0"
+                value={manualMode ? formData.openIssues : (dashboardData?.summary?.openIssues || 0)}
+                onChange={(e) => setFormData({ ...formData, openIssues: parseInt(e.target.value) || 0 })}
+                disabled={!manualMode}
+              />
+            </div>
+          </div>
+
+          {!manualMode && dashboardData?.previousSummary && (
+            <div className="mt-6 pt-6 border-t">
+              <h3 className="text-sm font-semibold mb-4 text-muted-foreground">Previous Period (for comparison)</h3>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 text-sm">
+                <div>
+                  <span className="text-muted-foreground">Tasks Done:</span>
+                  <p className="font-semibold">{dashboardData.previousSummary.tasksCompleted || 0}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">In Progress:</span>
+                  <p className="font-semibold">{dashboardData.previousSummary.tasksInProgress || 0}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Pending:</span>
+                  <p className="font-semibold">{dashboardData.previousSummary.tasksPending || 0}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Progress:</span>
+                  <p className="font-semibold">{dashboardData.previousSummary.projectProgress || 0}%</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">This Week:</span>
+                  <p className="font-semibold">{dashboardData.previousSummary.tasksThisWeek || 0}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Issues:</span>
+                  <p className="font-semibold">{dashboardData.previousSummary.openIssues || 0}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
