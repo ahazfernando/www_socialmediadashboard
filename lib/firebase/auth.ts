@@ -1,5 +1,6 @@
 import {
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
   User as FirebaseUser,
@@ -33,6 +34,12 @@ export const signIn = async (email: string, password: string) => {
   } catch (error) {
     throw error;
   }
+};
+
+export const signUp = async (email: string, password: string) => {
+  const auth = getAuthInstance();
+  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+  return userCredential.user;
 };
 
 export const logout = async () => {

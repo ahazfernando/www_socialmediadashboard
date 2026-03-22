@@ -12,9 +12,8 @@ import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { ResponsiveTabs } from '@/components/ui/responsive-tabs';
 import { getDashboards, getWeeklyReports, getLatestWeeklyReport, getLinkedInWeeklyReports, getLatestLinkedInWeeklyReport, getClient } from '@/lib/firebase/firestore';
-import { getCurrentUser, getUserData } from '@/lib/firebase/auth';
+import { onAuthChange, getUserData, logout } from '@/lib/firebase/auth';
 import { useTheme } from 'next-themes';
-import { logout } from '@/lib/firebase/auth';
 import { useRouter } from 'next/navigation';
 import type { Dashboard, WeeklyReport, LinkedInWeeklyReport, User, Client } from '@/lib/types/firestore';
 import { PostsGrid } from '@/components/dashboard/posts-grid';
@@ -43,14 +42,6 @@ export default function DashboardPage() {
 
   const currentTheme = mounted ? (resolvedTheme || theme) : 'light';
   const bgImage = currentTheme === 'dark' ? '/marketing-background.jpeg' : '/marketing-background-light.jpeg';
-
-  const loadUserData = async () => {
-    const user = getCurrentUser();
-    if (user) {
-      const data = await getUserData(user.uid);
-      setUserData(data);
-    }
-  };
 
   const loadClientDashboard = async (clientId: string) => {
     try {
@@ -104,19 +95,36 @@ export default function DashboardPage() {
     }
   };
 
+  // Use onAuthStateChanged — getCurrentUser() is often null on first paint before persistence restores.
   useEffect(() => {
-    loadUserData();
-  }, []);
-
-  useEffect(() => {
-    if (userData) {
-      if (userData.role === 'client' && userData.clientId) {
-        loadClientDashboard(userData.clientId);
-      } else if (userData.role === 'admin') {
-        router.push('/admin');
+    const unsubscribe = onAuthChange(async (firebaseUser) => {
+      if (!firebaseUser) {
+        setUserData(null);
+        setLoading(false);
+        router.push('/login');
+        return;
       }
-    }
-  }, [userData, router]);
+      const data = await getUserData(firebaseUser.uid);
+      setUserData(data);
+      if (!data) {
+        setLoading(false);
+        router.push('/login');
+        return;
+      }
+      if (data.role === 'admin') {
+        setLoading(false);
+        router.push('/admin');
+        return;
+      }
+      if (data.role === 'client' && data.clientId) {
+        await loadClientDashboard(data.clientId);
+        return;
+      }
+      // Client without clientId or unknown role — stop loading so UI can show empty/error state
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, [router]);
 
   useEffect(() => {
     if (selectedDashboard && userData) {

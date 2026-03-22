@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ResponsiveTabs } from '@/components/ui/responsive-tabs';
 import { Header } from '@/components/layout/header';
 import { TicketTab } from '@/components/dashboard/ticket-tab';
-import { logout, getCurrentUser, getUserData } from '@/lib/firebase/auth';
+import { logout, onAuthChange, getUserData } from '@/lib/firebase/auth';
 import { getDashboards, getClient } from '@/lib/firebase/firestore';
 import type { User, Dashboard, Client } from '@/lib/types/firestore';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
@@ -79,33 +79,42 @@ export default function WebsiteDashboardPage() {
   const bgImage = currentTheme === 'dark' ? '/marketing-background.jpeg' : '/marketing-background-light.jpeg';
 
   useEffect(() => {
-    const loadData = async () => {
-      const user = getCurrentUser();
-      if (user) {
-        const data = await getUserData(user.uid);
-        setUserData(data);
+    const unsubscribe = onAuthChange(async (firebaseUser) => {
+      if (!firebaseUser) {
+        setUserData(null);
+        setLoading(false);
+        router.push('/login');
+        return;
+      }
+      const data = await getUserData(firebaseUser.uid);
+      if (!data) {
+        setUserData(null);
+        setLoading(false);
+        router.push('/login');
+        return;
+      }
+      setUserData(data);
 
-        // Load website dashboards and client data
-        if (data?.clientId) {
+      if (data.clientId) {
+        try {
           const [allDashboards, client] = await Promise.all([
             getDashboards(data.clientId),
             getClient(data.clientId)
           ]);
-
-          // Filter only website-development type
           const websiteDashboards = allDashboards.filter(d => d.type === 'website-development');
           setDashboards(websiteDashboards);
           setClientData(client);
-
           if (websiteDashboards.length > 0) {
             setSelectedDashboard(websiteDashboards[0].id);
           }
+        } catch (e) {
+          console.error('Error loading website dashboard list:', e);
         }
       }
       setLoading(false);
-    };
-    loadData();
-  }, []);
+    });
+    return () => unsubscribe();
+  }, [router]);
 
   // Load website dashboard data when dashboard is selected
   useEffect(() => {

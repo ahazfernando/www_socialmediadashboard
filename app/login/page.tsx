@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn, getUserData } from '@/lib/firebase/auth';
 import { getDashboards } from '@/lib/firebase/firestore';
 import { Button } from '@/components/ui/button';
@@ -9,12 +10,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Header } from '@/components/layout/header';
 
-export default function LoginPage() {
+function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const justRegistered = searchParams.get('registered') === '1';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,6 +77,12 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {justRegistered && (
+              <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-none text-sm">
+                Account created. Sign in with your email and password. If you still cannot access the
+                dashboard, your profile may need to be added in Firestore by an admin.
+              </div>
+            )}
             {error && (
               <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-none text-sm">
                 {error}
@@ -115,11 +124,34 @@ export default function LoginPage() {
                 'Sign In'
               )}
             </Button>
+            <p className="text-center text-sm text-muted-foreground">
+              Need an account?{' '}
+              <Link href="/signup" className="text-foreground underline underline-offset-4">
+                Sign up
+              </Link>
+            </p>
           </form>
         </CardContent>
       </Card>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex flex-col min-h-screen px-5">
+          <Header showLogout={false} />
+          <div className="flex flex-1 items-center justify-center bg-background">
+            <LoadingSpinner />
+          </div>
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }
 
